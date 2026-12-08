@@ -278,5 +278,6 @@ Every change starts as an OpenSpec proposal under `openspec/` — why, then the 
 the design and its rejected alternatives, then an ordered task list — and is archived before the
 next begins. The conventions the code is held to are in `.claude/rules/`, and the repetitive parts
 of following them are enforced by hooks in `.claude/settings.json` rather than by remembering:
-formatting, a companion-test check, a guard against committing an API key, and a commit gate that
-requires a review pass plus a green typecheck, lint and test run.
+formatting, a companion-test check, a guard against committing an API key, and a set of commit
+gates that between them require a review pass, a documentation pass, and a green typecheck, lint
+and test run before a change can land.

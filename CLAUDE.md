@@ -74,23 +74,35 @@ Each change is archived before the next begins.
 | [nextjs-and-data-fetching.md](.claude/rules/nextjs-and-data-fetching.md) | server/client boundary, TanStack Query, polling a live run   |
 | [ui-and-ux-states.md](.claude/rules/ui-and-ux-states.md)                 | styling, loading, empty, error states, approval clarity      |
 | [testing.md](.claude/rules/testing.md)                                   | Jest vs Cypress, the mock model, the offline requirement     |
+| [workflow.md](.claude/rules/workflow.md)                                 | reuse before writing, scope discipline, verify before report |
+| [spec-gate.md](.claude/rules/spec-gate.md)                               | deciding whether a task needs a spec before any code         |
+| [brainstorming.md](.claude/rules/brainstorming.md)                       | where an unspecified request goes before it becomes a spec   |
+| [nextjs.md](.claude/rules/nextjs.md)                                     | server-component default, server-side validation, secrets    |
+| [no-attribution.md](.claude/rules/no-attribution.md)                     | commit messages and PR text carry no tool attribution        |
+| [model-advice.md](.claude/rules/model-advice.md)                         | when to say another model fits the work better               |
+| [ci.md](.claude/rules/ci.md)                                             | CI runs the same gate as local "done"                        |
+| [env-and-secrets.md](.claude/rules/env-and-secrets.md)                   | env files, secrets hygiene, compose and Dockerfiles          |
 
 ## Automation
 
 Repeated actions are hooks in [.claude/settings.json](.claude/settings.json), never instructions in
 a rule. They run whether or not anyone remembers them, and no-op in a clone with nothing installed.
 
-| Hook                                                   | Fires                    | Does                                                              |
-| ------------------------------------------------------ | ------------------------ | ----------------------------------------------------------------- |
-| [secrets-guard.sh](.claude/hooks/secrets-guard.sh)     | before a write           | refuses a live API key into any file git tracks                   |
-| [spec-guard.sh](.claude/hooks/spec-guard.sh)           | before a write           | refuses hand edits to generated `openspec/specs/**`               |
-| [pre-commit-gate.sh](.claude/hooks/pre-commit-gate.sh) | before `git commit`      | requires `/simplify` + `/code-review`, then typecheck, lint, Jest |
-| [format.sh](.claude/hooks/format.sh)                   | after a write            | Prettier, using the project's own config                          |
-| [test-companion.sh](.claude/hooks/test-companion.sh)   | after a source write     | reports a missing or stale companion spec                         |
-| [docs-sync.sh](.claude/hooks/docs-sync.sh)             | after `openspec archive` | revalidates specs, checks rule links and README sections          |
+| Hook                                                   | Fires                     | Does                                                              |
+| ------------------------------------------------------ | ------------------------- | ----------------------------------------------------------------- |
+| [secrets-guard.sh](.claude/hooks/secrets-guard.sh)     | before a write            | refuses a live API key into any file git tracks                   |
+| [spec-guard.sh](.claude/hooks/spec-guard.sh)           | before a write            | refuses hand edits to generated `openspec/specs/**`               |
+| [pre-commit-gate.sh](.claude/hooks/pre-commit-gate.sh) | before `git commit`       | requires `/simplify` + `/code-review`, then typecheck, lint, Jest |
+| [format.sh](.claude/hooks/format.sh)                   | after a write             | Prettier, using the project's own config                          |
+| [test-companion.sh](.claude/hooks/test-companion.sh)   | after a source write      | reports a missing or stale companion spec                         |
+| [docs-sync.sh](.claude/hooks/docs-sync.sh)             | after `openspec archive`  | revalidates specs, checks rule links and README sections          |
+| [review-gate.mjs](.claude/hooks/review-gate.mjs)       | before `git commit`       | reviews the change headless, blocks on a high-severity finding    |
+| [docs-check.mjs](.claude/hooks/docs-check.mjs)         | before/after `git commit` | blocks until docs were checked, then notes it on the commit       |
+| [no-attribution.mjs](.claude/hooks/no-attribution.mjs) | before `git commit`       | refuses tool attribution in a commit message or PR body           |
+| [log-edit.mjs](.claude/hooks/log-edit.mjs)             | after a write             | logs which files were edited — paths only, never contents         |
 
-The commit gate is satisfied by running `.claude/hooks/mark-reviewed.sh` after both review skills
-have been run over the staged tree. It is bound to the staged tree id, so re-staging re-arms it.
+Four of those hooks can block a commit: the project's own gate, the headless review, the docs
+check and the attribution guard. Each prints what it wants before it will pass.
 
 ## Testing
 
@@ -111,3 +123,13 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+<!-- my-kit:start -->
+
+@.claude/rules/brainstorming.md
+@.claude/rules/model-advice.md
+@.claude/rules/nextjs.md
+@.claude/rules/no-attribution.md
+@.claude/rules/spec-gate.md
+@.claude/rules/workflow.md
+<!-- my-kit:end -->
